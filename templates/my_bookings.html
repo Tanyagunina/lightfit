@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои записи - LightFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4" style="color: #2c2b28; font-weight: 700;">
+                <i class="bi bi-calendar-check" style="color: #e67e22;"></i> Мои записи
+            </h2>
+        </div>
+    </div>
+    
+    <!-- Фильтр по статусу -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <form method="get" class="d-flex gap-2">
+                <select name="status" class="form-select" style="border-radius: 16px;">
+                    <option value="">Все статусы</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Ожидает</option>
+                    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Подтверждено</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Выполнено</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Отменено</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Фильтр</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Список бронирований -->
+    {% for booking in bookings %}
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <h5 class="mb-1">{{ booking.service.name }}</h5>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-tag"></i> {{ booking.service.category.name }}
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-0">
+                        <i class="bi bi-calendar" style="color: #e67e22;"></i> 
+                        {{ booking.booking_date|date:"d.m.Y" }}
+                    </p>
+                    <p class="mb-0">
+                        <i class="bi bi-clock" style="color: #e67e22;"></i> 
+                        {{ booking.booking_time|time:"H:i" }}
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <span class="badge 
+                        {% if booking.status == 'pending' %}bg-warning
+                        {% elif booking.status == 'confirmed' %}bg-success
+                        {% elif booking.status == 'completed' %}bg-info
+                        {% elif booking.status == 'cancelled' %}bg-danger
+                        {% endif %} p-2">
+                        {{ booking.get_status_display }}
+                    </span>
+                </div>
+                <div class="col-md-2 text-md-end mt-2 mt-md-0">
+                    {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                        <a href="{% url 'bookings:cancel_booking' booking.id %}" 
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Вы уверены, что хотите отменить запись?')">
+                            <i class="bi bi-x-circle"></i> Отменить
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if booking.comment %}
+            <div class="mt-2 small text-muted">
+                <i class="bi bi-chat"></i> {{ booking.comment }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="bi bi-calendar-empty display-1 text-muted"></i>
+        <h4 class="mt-3">У вас пока нет записей</h4>
+        <p class="text-muted">Перейдите в раздел <a href="{% url 'services' %}">услуг</a>, чтобы записаться</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

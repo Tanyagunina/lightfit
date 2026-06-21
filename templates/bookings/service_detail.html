@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ service.name }} - LightFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                {% if service.image %}
+                    <img src="{{ service.image.url }}" class="card-img-top" alt="{{ service.name }}" style="max-height: 400px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h2 class="card-title">{{ service.name }}</h2>
+                    <p class="text-muted">{{ service.category.name }}</p>
+                    <p class="card-text">{{ service.description }}</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <p><strong>💰 Цена:</strong> {{ service.price }} руб.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>⏱ Длительность:</strong> {{ service.duration }} минут</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'bookings:booking_create' service.id %}" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-calendar-check"></i> Записаться
+                            </a>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> 
+                                <a href="{% url 'accounts:login' %}" class="alert-link">Войдите</a> или 
+                                <a href="{% url 'accounts:register' %}" class="alert-link">зарегистрируйтесь</a>, чтобы записаться.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

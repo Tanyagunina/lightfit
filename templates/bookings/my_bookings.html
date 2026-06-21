@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои записи - LightFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Мои записи</h2>
+    
+    {% if bookings %}
+        <div class="list-group">
+            {% for booking in bookings %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">{{ booking.service.name }}</h5>
+                    <p class="mb-1 text-muted">
+                        <i class="bi bi-calendar"></i> {{ booking.booking_date|date:"d.m.Y" }}
+                        <i class="bi bi-clock ms-2"></i> {{ booking.booking_time|time:"H:i" }}
+                    </p>
+                    <span class="badge 
+                        {% if booking.status == 'pending' %}bg-warning
+                        {% elif booking.status == 'confirmed' %}bg-success
+                        {% elif booking.status == 'completed' %}bg-info
+                        {% elif booking.status == 'cancelled' %}bg-danger
+                        {% endif %}">
+                        {{ booking.get_status_display }}
+                    </span>
+                    {% if booking.comment %}
+                        <p class="mt-2 mb-0 small text-muted">{{ booking.comment }}</p>
+                    {% endif %}
+                </div>
+                {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                    <a href="{% url 'bookings:cancel_booking' booking.id %}" 
+                       class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('Отменить запись?')">
+                        <i class="bi bi-x-circle"></i> Отменить
+                    </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-empty display-1 text-muted"></i>
+            <h4 class="mt-3">У вас пока нет записей</h4>
+            <a href="{% url 'bookings:service_list' %}" class="btn btn-primary mt-3">Выбрать услугу</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

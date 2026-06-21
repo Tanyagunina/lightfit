@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Запись на услугу - LightFit{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="mb-4" style="color: #e67e22; font-weight: 700;">
+                        <i class="bi bi-calendar-plus"></i> Запись на услугу
+                    </h3>
+                    
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading">{{ service.name }}</h5>
+                        <p class="mb-0">
+                            <i class="bi bi-clock"></i> {{ service.duration }} мин · 
+                            <i class="bi bi-cash"></i> {{ service.price }} руб.
+                        </p>
+                    </div>
+                    
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-check-circle"></i> Подтвердить запись
+                            </button>
+                            <a href="{% url 'bookings:service_detail' service.id %}" class="btn btn-outline-secondary">
+                                Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
